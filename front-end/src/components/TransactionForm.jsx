@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 
 function TransactionForm({ onAddTransaction }) {
-
     const [formData, setFormData] = useState({
         details: "",
         amount: "",
@@ -11,28 +10,21 @@ function TransactionForm({ onAddTransaction }) {
         category: "Salary"
     });
 
-    // Handle Input Change
     const handleChange = (e) => {
-
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
-
     };
 
-    // Handle Form Submit
-    const handleSubmit = (e) => {
-
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Details Validation
         if (!formData.details.trim()) {
             toast.error("Please Enter Details!");
             return;
         }
 
-        // Amount Validation
         if (
             !formData.amount ||
             !Number.isFinite(Number(formData.amount)) ||
@@ -42,35 +34,29 @@ function TransactionForm({ onAddTransaction }) {
             return;
         }
 
-        // Add New Transaction
-        onAddTransaction({
-            ...formData,
-            id: Date.now(),
+        const success = await onAddTransaction({
             details: formData.details.trim(),
-            amount: Number(formData.amount)
+            amount: Number(formData.amount),
+            type: formData.type,
+            category: formData.category
         });
 
-        // Reset Form
-        setFormData({
-            details: "",
-            amount: "",
-            type: "income",
-            category: "Salary"
-        });
-
+        if (success) {
+            setFormData({
+                details: "",
+                amount: "",
+                type: "income",
+                category: "Salary"
+            });
+        }
     };
 
     return (
-
         <div className="trans-form">
-
             <h3>Add Your Transaction</h3>
 
             <form onSubmit={handleSubmit}>
-
                 <div className="grid-container">
-
-                    {/* Details */}
                     <input
                         type="text"
                         name="details"
@@ -79,7 +65,6 @@ function TransactionForm({ onAddTransaction }) {
                         placeholder="Enter Details"
                     />
 
-                    {/* Amount */}
                     <input
                         type="number"
                         name="amount"
@@ -90,7 +75,6 @@ function TransactionForm({ onAddTransaction }) {
                         step="0.01"
                     />
 
-                    {/* Transaction Type */}
                     <select
                         name="type"
                         value={formData.type}
@@ -100,7 +84,6 @@ function TransactionForm({ onAddTransaction }) {
                         <option value="expense">Expense</option>
                     </select>
 
-                    {/* Category */}
                     <select
                         name="category"
                         value={formData.category}
@@ -114,17 +97,13 @@ function TransactionForm({ onAddTransaction }) {
                         <option value="Rent">Rent</option>
                         <option value="Others">Others</option>
                     </select>
-
                 </div>
 
                 <button type="submit">
                     Add Transaction
                 </button>
-
             </form>
-
         </div>
-
     );
 }
 
