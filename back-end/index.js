@@ -1,20 +1,15 @@
 
-const dotenv = require('dotenv');
-dotenv.config();
-
-const express = require('express');
-const cors = require('cors');
-
-const connectDB = require('./config/db');
-const transactionRoute = require('./routes/transactionRoute');
-
-const server = express();
-
-server.use(cors());
-server.use(express.json());
+server.use('/transaction', async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        res.status(500).json({
+            message: 'Database connection failed'
+        });
+    }
+});
 
 server.use('/transaction', transactionRoute);
-
-connectDB();
 
 module.exports = server;
