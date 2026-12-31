@@ -4,14 +4,22 @@ const mongoose = require('mongoose');
 let isConnected = false;
 
 const connectDB = async () => {
-    if (isConnected) return;
+    if (isConnected && mongoose.connection.readyState === 1) {
+        return;
+    }
 
     try {
-        const conn = await mongoose.connect(process.env.MONGO_URI);
-        isConnected = conn.connections[0].readyState === 1;
+        if (!process.env.MONGO_URI) {
+            throw new Error('MONGO_URI is missing in environment variables');
+        }
 
-        console.log(`Database connected: ${conn.connection.host}`);
+        const conn = await mongoose.connect(process.env.MONGO_URI);
+
+        isConnected = conn.connection.readyState === 1;
+
+        console.log('Database connected successfully');
     } catch (error) {
+        isConnected = false;
         console.error('Database connection error:', error.message);
         throw error;
     }

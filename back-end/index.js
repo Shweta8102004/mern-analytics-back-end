@@ -10,13 +10,25 @@ const transactionRoute = require('./routes/transactionRoute');
 
 const server = express();
 
+// Middleware
 server.use(cors());
 server.use(express.json());
 
-// Database connection middleware
+// Test API
+server.get('/', (req, res) => {
+    res.status(200).json({
+        status: true,
+        message: 'Backend API is running successfully'
+    });
+});
+
+// Database Connection Middleware
 server.use('/transaction', async (req, res, next) => {
     try {
         await connectDB();
+
+        console.log('MongoDB connected successfully');
+
         next();
     } catch (error) {
         console.error('Database connection failed:', error.message);
@@ -28,15 +40,8 @@ server.use('/transaction', async (req, res, next) => {
     }
 });
 
-// Transaction routes
+// Transaction Routes
 server.use('/transaction', transactionRoute);
 
-// Test route
-server.get('/', (req, res) => {
-    res.json({
-        status: true,
-        message: 'Backend API is running successfully'
-    });
-});
-
+// Export App for Vercel
 module.exports = server;
